@@ -102,3 +102,5 @@ body.coach #toasts{opacity:0}body.coach.cbag #coach{top:calc(8px + env(safe-area
 .how pre{background:#1d1130;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.4;overflow:auto;white-space:pre;text-shadow:none}
 #updask{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;width:min(420px,92vw);background:#35214f;border:2px solid var(--teal);border-radius:18px;padding:14px 18px;color:#fff;box-shadow:0 12px 40px rgba(10,4,24,.6)}#updask b{font-size:18px}#updask p{margin:4px 0 12px;font-size:15px;line-height:1.35}#updask .row button{flex:1}
 @media(max-width:760px){body:not(.touch) #toasts{top:208px;width:min(230px,46vw)}body:not(.touch) #toasts .toast{font-size:13.5px;padding:6px 10px}body:not(.touch).coach #mini{top:auto;bottom:130px}}
+
+.gbar{height:8px;border-radius:5px;margin:8px 0;position:relative;background:linear-gradient(90deg,#e2574c,#8a7aa8 42%,#8a7aa8 54%,#4fc98a)}.gbar i{position:absolute;top:-3px;width:6px;height:14px;margin-left:-3px;border-radius:3px;background:#fff}.chr.k-feud{border-left:4px solid #ff7f6e}.chr.k-group{border-left:4px solid #ffd25e}

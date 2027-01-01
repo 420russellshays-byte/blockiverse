@@ -43,4 +43,4 @@
  document.addEventListener('touchend',e=>{if(F.id===null||![...e.changedTouches].some(t=>t.identifier===F.id))return;const g=live();if(F.mode==='wait'&&g&&performance.now()-F.t<300){F.px=F.at.slice();F.once=true;const d=ray(g);if(d){g.aim();const m=g.mouse;if(g.te&&g.te.s.bad){m.l=1;m.lu=1;g.p.lh=0;g.p.atk=0;}else{m.r=1;m.rh=0;m.ru=1;g.p.useCd=0;}}}end();},{capture:true,passive:true});
  document.addEventListener('touchcancel',()=>{if(F.id!==null)end();},{capture:true,passive:true});
  // say so once
- const s0=Main.start;Main.start=function(...a){const r=s0.apply(this,a);if(this.touch&&!this.set.tapTold){this.set.tapTold=true;this.saveSet();setTimeout(()=>{if(window.G&&!window.G.menu&&!(window.Coach&&Coach.on))UI.hint('Tap the world to place or use. Hold to dig there. Slide to look.');},12000);}return r;};}
+ const s0=Main.start;Main.start=function(...a){const r=s0.apply(this,a);if(this.touch&&!this.set.tapTold){this.set.tapTold=true;this.saveSet();setTimeout(()=>{if(window.G&&!window.G.menu&&!(window.Coach&&Coach.on))UI.ctl('Tap the world to place or use. Hold to dig there. Slide to look.');},12000);}return r;};}

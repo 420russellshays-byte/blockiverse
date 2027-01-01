@@ -21,7 +21,7 @@ const COATS=[null,null,null,'#f5ead6','#c9845a','#8f7ab8','#6fa8a0','#d8a34a','#
 {const c0=Game;const m0=Game.prototype.load;Game.prototype.load=function(s){m0.call(this,s);this.eco=new Map(Array.isArray(s.eco)?s.eco:[]);this.away=s.away||{};};}
 const WILDG=new Set([2,3,4,5,6,7,8,11,13,14,15,29]);
 const packE=e=>({type:e.type,p:e.p.map(v=>Math.round(v*100)/100),hp:e.hp,o:{tame:e.tame,keep:true,baby:e.baby,scale:e.scale,name:e.name,stay:e.stay,yaw:e.yaw,...(e.made?{made:true,still:e.still,calm:e.calm,dye:e.dye,job:e.job,home:e.home}:{}),...(e.cars?{cars:e.cars,trail:e.trail,ht:e.ht,rev:e.rev,auto:e.auto,at:e.at,sp:0}:{})}});
-const keptE=e=>(e.tame||e.keep||e.s.pet||e.s.veh)&&!e.eco&&!e.dead&&!e.wave&&!e.s.boss&&(!e.s.npc||e.made)&&e.s.n&&!e.gh&&!e.hunt;
+const keptE=e=>(e.tame||e.keep||e.s.pet||e.s.veh)&&!e.eco&&!e.dead&&!e.wave&&!e.s.boss&&(!e.s.npc||e.made)&&e.s.n&&!e.gh&&!e.hunt&&!e.s.scout;
 Object.assign(Game.prototype,{
   ek(x,z){return this.world.dim+':'+x+':'+z;},
   packLife(e){return[e.type,Math.round(e.p[0]*10)/10,Math.round(e.p[1]*10)/10,Math.round(e.p[2]*10)/10,Math.round(e.hp*10)/10,Math.round(e.scale*100)/100,Math.max(0,COATS.indexOf(e.dye||null)),e.baby?1:0,e.g0?1:0];},
