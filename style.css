@@ -109,3 +109,5 @@ body.coach #toasts{opacity:0}body.coach.cbag #coach{top:calc(8px + env(safe-area
 @media (max-height:480px){.tkb{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tkb button{padding:6px 8px;min-height:44px;font-size:14px}.tk{max-height:84px;margin:8px 0}.tk~h3{margin:4px 0}.pan:has(.tk) .chp{display:none}.gf button{width:46px;height:46px;padding:4px}}
 
 .chr.k-wed,.chr.k-birth,.chr.k-grow{border-left:4px solid #ff8fb3}.chr.k-lead{border-left:4px solid #ffd25e}
+
+.scn{display:grid;gap:12px;font-size:17px;line-height:1.5}.scn p{margin:0}@media (max-height:480px){.scn{font-size:15px;gap:8px;line-height:1.4}}
