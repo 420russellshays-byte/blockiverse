@@ -21,7 +21,7 @@ const COATS=[null,null,null,'#f5ead6','#c9845a','#8f7ab8','#6fa8a0','#d8a34a','#
 {const c0=Game;const m0=Game.prototype.load;Game.prototype.load=function(s){m0.call(this,s);this.eco=new Map(Array.isArray(s.eco)?s.eco:[]);this.away=s.away||{};};}
 const WILDG=new Set([2,3,4,5,6,7,8,11,13,14,15,29]);
 const packE=e=>({type:e.type,p:e.p.map(v=>Math.round(v*100)/100),hp:e.hp,o:{tame:e.tame,keep:true,baby:e.baby,scale:e.scale,name:e.name,stay:e.stay,yaw:e.yaw,...(e.made?{made:true,still:e.still,calm:e.calm,dye:e.dye,job:e.job,home:e.home}:{}),...(e.cars?{cars:e.cars,trail:e.trail,ht:e.ht,rev:e.rev,auto:e.auto,at:e.at,sp:0}:{})}});
-const keptE=e=>(e.tame||e.keep||e.s.pet||e.s.veh)&&!e.eco&&!e.dead&&!e.wave&&!e.s.boss&&(!e.s.npc||e.made)&&e.s.n;
+const keptE=e=>(e.tame||e.keep||e.s.pet||e.s.veh)&&!e.eco&&!e.dead&&!e.wave&&!e.s.boss&&(!e.s.npc||e.made)&&e.s.n&&!e.gh;
 Object.assign(Game.prototype,{
   ek(x,z){return this.world.dim+':'+x+':'+z;},
   packLife(e){return[e.type,Math.round(e.p[0]*10)/10,Math.round(e.p[1]*10)/10,Math.round(e.p[2]*10)/10,Math.round(e.hp*10)/10,Math.round(e.scale*100)/100,Math.max(0,COATS.indexOf(e.dye||null)),e.baby?1:0,e.g0?1:0];},
@@ -64,7 +64,7 @@ Object.assign(Game.prototype,{
 });
 const DELVN=['Hollowdeep','Emberfold','Longstair','Quietstone','Ninelamp','Coldwell','Tallow','Undermoss','Greywick','Oldbell'],SITEN={temple:'Sand temple',camp:'Traveller’s camp',lodge:'Winter lodge',stones:'Singing stones',forge:'Cinder forge',stilts:'Stilt house',treehouse:'Tree house',tower:'Broken tower',farm:'Lost farm'};
 {const b0=Game.prototype.bus;Game.prototype.bus=function(k,...a){if(k==='load')this.wakeLand(a[0]);else if(k==='unload'){if(a[0].b)this.restLand(a[0]);}return b0.call(this,k,...a);};
- const sp=Game.prototype.spawnTick;Game.prototype.spawnTick=function(){if(!this.noSpawn||this.world.gen.opt.v>=3)this.placesTick();
+ const sp=Game.prototype.spawnTick;Game.prototype.spawnBase=sp;Game.prototype.spawnTick=function(){if(!this.noSpawn||this.world.gen.opt.v>=3)this.placesTick();
    // anything that wandered into land that is asleep joins it
    for(const e of this.ents.list)if(e.eco&&!e.dead&&!e.ridden){const x=Math.floor(e.p[0])>>4,z=Math.floor(e.p[2])>>4,c=this.world.chunk(x,z);if(!c||!c.b){const k=this.ek(x,z),r=this.eco.get(k);if(r){r[1]=[...r[1],this.packLife(e)];e.dead=true;}}if(e.tame){e.eco=0;e.keep=true;}}
    return sp.call(this);};
