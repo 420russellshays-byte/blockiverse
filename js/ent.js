@@ -148,7 +148,7 @@ class Ents{
       if(e.type==='shot'){const yw=Math.atan2(e.v[0],e.v[2]),pt=-Math.atan2(e.v[1],Math.hypot(e.v[0],e.v[2]));const b=M4.chain(M4.tr(x,y,z),M4.ry(yw),M4.rx(pt));if(e.kind==='arrow'){gx.box(b,.025,.025,.36,.02,C3('#b98052'),0,l);gx.box(M4.mul(b,M4.tr(0,0,.38)),.05,.05,.07,.02,C3('#dfe3ee'),.2,l);gx.box(M4.mul(b,M4.tr(0,0,-.32)),.07,.07,.08,.01,C3('#ff7a6b'),0,l);}else{const c=e.kind==='spit'?'#c8f04e':e.kind==='spark'?'#58d6ff':e.kind==='song'?'#c79bff':'#ff5fd0';gx.box(M4.mul(b,M4.rz(e.t*9)),.13,.13,.19,.12,C3(c),4.5,l);}continue;}
       const s=e.scale;const B=M4.chain(M4.tr(x,y,z),M4.ry(e.yaw),M4.sc(s));if(e.type==='lumkin'){if(!e.tint){e.tint=1;const J=JOBS[e.job];e.mod=MODELS.lumkin;e.cols=J.c.map(C3);}this.lum(gx,B,e,l);continue;}
       this.drawModel(gx,e.type,B,e,e.s.light?[Math.max(l[0],.4),...e.s.light.map((v,i)=>Math.max(v/22,l[i+1]))]:l);}
-    gx.lo=true;for(const q of this.parts){const k=1-q.m/q.l,z=q.z*(k<.4?k/.4:1);gx.box(M4.tr(q.p[0]-cam[0],q.p[1]-cam[1],q.p[2]-cam[2]),z,z,z,z*.35,q.c,q.em>=1?1+q.em*1.6:q.em,W.light(q.p[0],q.p[1],q.p[2]));}gx.lo=false;}
+    gx.lo=true;for(const q of this.parts){const k=1-q.m/q.l,z=q.z*(k<.4?k/.4:1);gx.box(M4.tr(q.p[0]-cam[0],q.p[1]-cam[1],q.p[2]-cam[2]),z,z,z,z*.35,q.c,q.em>=1?1+q.em*1.6:q.em,q.p[1]>125?[1,0,0,0]:W.light(q.p[0],q.p[1],q.p[2]));}gx.lo=false;}
   lum(gx,B,e,l){const M=MODELS.lumkin;if(!M.fix){M.fix=1;for(const q of M.parts)for(const b of q.b)if(b[6].some(isNaN))b[8]=b.isCoat2?2:1;}this.drawModel(gx,'lumkin',B,{...e,tint:e.cols},l);}
   voxelItem(gx,id,m,l,step=1){for(const[x,y,r,g,b]of Icons.voxels(id)){if(step>1&&this.g.set.particles<.6&&((x+y)&1))continue;gx.box(M4.mul(m,M4.tr(x,y,0)),.5,.5,.55,.08,[r,g,b],D.I[id].rare>1?.25:0,l);}}
 }
