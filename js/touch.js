@@ -29,7 +29,7 @@
   $('#chatin').addEventListener('keydown',e=>{if(!e.code&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();e.stopImmediatePropagation();dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter'}));}},true);
  };
  // show only the buttons that do something right now
- let at=0;const f1=Main.tick;Main.tick=function(g,dt){f1.call(this,g,dt);const t=performance.now();if(!this.touch||g.menu||t-at<250)return;at=t;const h=g.p.held(),b=$('#touch [data-t=shape]');if(!b)return;const song=h&&D.I[h.id].song,clip=g.bm.mode===3;b.hidden=!(clip||song||h&&D.B[h.id]&&D.B[h.id].build);b.textContent=clip?'Turn':song?'Verse':'Shape';const dn=$('#touch [data-t=down]');if(dn)dn.textContent=g.p.ride?'Get off':'Down';const run=$('#touch [data-t=run]');run.classList.toggle('on',!!(g.pad&&g.pad.run));};}
+ let at=0;const f1=Main.tick;Main.tick=function(g,dt){f1.call(this,g,dt);const t=performance.now();if(!this.touch||g.menu||t-at<250)return;at=t;const h=g.p.held(),b=$('#touch [data-t=shape]');if(!b)return;const song=h&&D.I[h.id].song,clip=g.bm.mode===3;b.hidden=!(clip||song||h&&D.B[h.id]&&D.B[h.id].build);b.textContent=clip?'Turn':song?'Verse':'Shape';const dn=$('#touch [data-t=down]');if(dn)dn.textContent=g.p.ride?'Get off':'Crouch';const run=$('#touch [data-t=run]');run.classList.toggle('on',!!(g.pad&&g.pad.run));};}
 // Point with a finger: a tap places, opens or uses what is under it, holding digs there, and sliding looks around.
 {const F={id:null,px:null,mode:'',t:0,tm:0,once:false};window.Finger=F;
  const ray=g=>{const gx=Main.gfx;if(!F.px||!gx.VP)return null;const x=F.px[0]/innerWidth*2-1,y=1-F.px[1]/innerHeight*2,m=M4.inv(gx.VP),q=[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]+m[12+r]);if(!q[3])return null;let d=V3.norm([q[0]/q[3],q[1]/q[3],q[2]/q[3]]);

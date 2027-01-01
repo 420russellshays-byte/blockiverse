@@ -109,6 +109,8 @@ class Gen{
     if(this.opt.v>=2)for(const s of this.near('keep',ox+8,oz+8,36))keep(set,s);
     for(const s of this.vaults(ox+8,oz+8,30))vault(set,s,this.surf(s.x+6,s.z));
     if(v3)this.extras(set,ox,oz);
+    // a cave that breaks through under the sea is shut with rock, so open water never ends in mid-air
+    for(let z=0;z<16;z++)for(let x=0;x<16;x++){const q=b[SEA<<8|z<<4|x];if(q!==9&&q!==8)continue;for(let y=SEA;y>18;y--){const i=y<<8|z<<4|x,t=b[i];if(t!==9&&t!==8&&t!==114&&t!==115)break;if(x&&!b[i-1])b[i-1]=1;if(x<15&&!b[i+1])b[i+1]=1;if(z&&!b[i-16])b[i-16]=1;if(z<15&&!b[i+16])b[i+16]=1;if(!b[i-256])b[i-256]=1;}}
     return{b,m,biome};
   }
   vaults(x,z,R){const n=112,o=[];for(let a=Math.floor((x-R)/n);a<=Math.floor((x+R)/n);a++)for(let c=Math.floor((z-R)/n);c<=Math.floor((z+R)/n);c++){const q=k=>hash3(this.seed,a*3+k,77,c*5-k);if(q(1)<.75){const v={x:Math.floor(a*n+20+q(2)*72),z:Math.floor(c*n+20+q(3)*72),y:14+Math.floor(q(4)*14),q};if(this.opt.v>=3&&(this.near('delve',v.x,v.z,60).some(p=>Math.hypot(p.x-v.x,p.z-v.z)<54)||['hamlet','keep','wild'].some(k=>this.near(k,v.x+6,v.z,60).some(p=>Math.hypot(p.x-v.x-6,p.z-v.z)<p.rad+3))))continue;o.push(v);}}return o;}
