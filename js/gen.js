@@ -43,7 +43,7 @@ class Gen{
     const[size,sp,rad,prob]=PLACES[kind],q=n=>hash3(this.seed,cx*7+n,kind.charCodeAt(0),cz*13-n);
     let x=Math.floor(cx*size+sp+q(1)*(size-2*sp)),z=Math.floor(cz*size+sp+q(2)*(size-2*sp));let ok=q(3)<prob;
     if(cx===0&&cz===0){ok=true;[x,z]={spire:[58,34],hamlet:[16,96],ruin:[-1000,0],keep:[-1000,0],delve:[142,62]}[kind]||[x,z];}
-    const v3=this.opt.v>=3,V=v3&&kind==='hamlet'?(cx===0&&cz===0?1:q(61)<.3?0:q(61)<.75?1:2):0;s=null;if(ok&&kind==='barge'){const c=this.raw(x,z);if(c.b===0&&c.h>24&&c.h<SEA-5){s={kind,x,z,y:Math.floor(c.h),b:0,rad,key:k,q};}this.stC.set(k,s);return s;}
+    const v3=this.opt.v>=3,V=v3&&kind==='hamlet'?(cx===0&&cz===0?1:q(61)<.3?0:q(61)<.75?1:2):0;s=null;if(kind==='sink'){if(ok)s=this.sinkAt(x,z,k,q);this.stC.set(k,s);return s;}if(ok&&kind==='barge'){const c=this.raw(x,z);if(c.b===0&&c.h>24&&c.h<SEA-5){s={kind,x,z,y:Math.floor(c.h),b:0,rad,key:k,q};}this.stC.set(k,s);return s;}
     if(ok&&x>-900){const c=this.raw(x,z);if(kind!=='spire'&&(c.h<SEA+1||c.mask>.5))s=null;else s={kind,x,z,y:Math.max(SEA+2,Math.round(c.h)),b:c.b,rad:v3&&kind==='hamlet'?VRAD[V]:rad,size:V,key:k,q};}
     if(s&&kind!=='spire'){const t=this.near('spire',s.x,s.z,90).find(p=>Math.hypot(p.x-s.x,p.z-s.z)<p.rad+s.rad+6);if(t)s=null;}
     if(s&&(kind==='ruin'&&this.opt.v>=2&&this.near('keep',s.x,s.z,60).some(p=>Math.hypot(p.x-s.x,p.z-s.z)<p.rad+rad+4)||kind==='keep'&&this.near('hamlet',s.x,s.z,70).some(p=>Math.hypot(p.x-s.x,p.z-s.z)<p.rad+rad+4)))s=null;
@@ -73,7 +73,7 @@ class Gen{
         if(y<2||y===2&&hash3(S,X,y,Z)<.5){b[i]=16;continue;}
         if(c.amp>0)solid=(h-y)+at(3,x,y,z)*c.amp>0;else solid=y<=Math.floor(h);
         let cave=false;if(solid){const cover=h-y,lim=h<SEA+2?7:c.ent>.2?-1:5;if(cover>lim&&y<90){const p=at(0,x,y,z),q=at(1,x,y,z);cave=p*p+q*q<.0075+(c.ent>.2&&cover<9?.012:0)||(cover>8&&at(2,x,y,z)>.36+Math.max(0,(y-34)*.012));}}
-        if(v3&&solid){const k=this.caveAt(CC[z<<4|x],y,h-y,y<44?at(4,x,y,z):0);if(k===-1)cave=false;else if(k===1)cave=true;else if(k>1&&(cave||k===2)){b[i]=9;depth=5;continue;}}
+        if(v3&&solid){const k=this.caveAt(CC[z<<4|x],y,h-y,y<44?at(4,x,y,z):0);if(k===-1)cave=false;else if(k===1)cave=true;else if(k===4){b[i]=10;depth=5;continue;}else if(k>1&&(cave||k===2)){b[i]=9;depth=5;continue;}}
         if(cave){b[i]=y<10?10:0;depth=5;continue;}
         if(!solid){b[i]=y<=SEA?(y===SEA&&c.b===7?8:9):0;depth=-1;continue;}
         depth++;
@@ -92,7 +92,7 @@ class Gen{
       for(let y=3;y<lim;y++){const i=y<<8|z<<4|x;if(b[i]!==0)continue;const u=b[i-256],o=b[i+256],q=hash3(S,X,y,Z);
         if(D.B[u].opaque&&u!==16){if(cz2>.12){if(q<.8)b[i-256]=111;if(q<.07)b[i]=39;else if(q<.2){b[i]=36;}}else if(cz2<-.22){if(q<.05)b[i]=110;}else if(q<.008)b[i]=39;else if(q>.9985)b[i]=119;}
         else if(o&&D.B[o].opaque&&cz2>.1&&q<.06){const n=1+q*60|0;for(let k=0;k<=n&&y-k>2&&!b[i-k*256];k++)b[i-k*256]=109;}}}
-    if(v3)this.caveLife(b,m,C,ox,oz);
+    if(CC&&this.opt.v>=4)this.hollowLife(b,m,CC,ox,oz);if(v3)this.caveLife(b,m,C,ox,oz,this.opt.v>=4?CC:null);
     // trees grow from neighbouring chunks too, so crowns are never cut
     for(let ccx=cx-1;ccx<=cx+1;ccx++)for(let ccz=cz-1;ccz<=cz+1;ccz++){const r=rng(hash3(S,ccx,5,ccz)*4294967296);
       for(let n=0;n<11;n++){const x=ccx*16+(r()*16|0),z=ccz*16+(r()*16|0),p=r(),q=Math.floor(r()*1e9);const c=this.col(x,z);if(c.flat||c.amp>0||c.ent>.15||c.h<SEA+1)continue;if(v3){const k=this.caveCol(x,z,c);if(k.open&&k.rm>.18&&k.rv<.075)continue;}const y=Math.floor(c.h)+1,dens=[0,0,.13,.5,.5,.12,.4,.38,.1,.14,.36,0,.05,.42][c.b];if(p>dens)continue;tree(set,c.b,x,y,z,rng(q));}}

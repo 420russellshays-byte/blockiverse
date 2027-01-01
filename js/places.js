@@ -1,7 +1,7 @@
 // Things to find, made by rule instead of by hand: cave lands, many-roomed delves, whole villages, wild sites and sunken boats.
 // Everything is worked out from the seed, so any chunk can draw its own part without asking its neighbours. New worlds only (opt.v 3).
 'use strict';
-Object.assign(PLACES,{delve:[210,46,7,.8],wild:[104,20,9,.72],barge:[170,20,9,.6]});
+Object.assign(PLACES,{sink:[150,24,8,1],delve:[210,46,7,.8],wild:[104,20,9,.72],barge:[170,20,9,.6]});
 const VRAD=[25,34,44];
 // Building materials for each land: wall, corner post, roof, floor, trim
 const VPAL={1:[50,25,71,43,13],3:[72,17,117,43,48],4:[74,19,44,44,48],5:[50,29,72,43,29],6:[76,27,117,46,15],7:[46,23,45,45,48],8:[70,23,46,46,48],9:[51,11,12,43,11],10:[70,25,71,47,50],12:[76,21,45,45,48],13:[73,23,117,46,49]};
@@ -13,14 +13,28 @@ const doorOut=(L,o=2)=>{let a=L.w>>1,b=-o,W=L.w,E=L.d;for(let n=0;n<L.r;n++){con
 
 Object.assign(Gen.prototype,{
   // ---- caves ----
-  caveCol(X,Z,c){const rv=Math.abs(this.r.n2(X*.0105+700,Z*.0105)+.28*this.r.n2(X*.031+90,Z*.031));return{hall:this.e.n2(X*.0065+400,Z*.0065),rv,rm:this.w.n2(X*.0045+55,Z*.0045),lake:this.h.n2(X*.0095+333,Z*.0095),open:!c.flat&&c.h>SEA+6&&c.amp<2};},
+  caveCol(X,Z,c){const rv=Math.abs(this.r.n2(X*.0105+700,Z*.0105)+.28*this.r.n2(X*.031+90,Z*.031));return{ho:this.opt.v>=4?this.hollow(X,Z,c):null,hall:this.e.n2(X*.0065+400,Z*.0065),rv,rm:this.w.n2(X*.0045+55,Z*.0045),lake:this.h.n2(X*.0095+333,Z*.0095),open:!c.flat&&c.h>SEA+6&&c.amp<2};},
   // Returns -1 for keep solid, 0 for no opinion, 1 for open air, 2 for lake water
-  caveAt(q,y,cover,big){if(y<4||cover<-1)return 0;let o=0;
+  caveAt(q,y,cover,big){if(y<4||cover<-1)return 0;let o=0;if(q.ho){const h=q.ho;if(y>=h.fl&&y<=h.cl)return h.wet&&y<=12?(h.k===2?4:2):1;if(y>=h.fl-2&&y<h.fl)return-1;}
     if(cover>9&&y<42){const e=(y-21)/19;if(big>.33-.26*q.hall+e*e*.34)o=1;}
     if(!o&&q.rm>.12&&y>9&&cover>(q.open&&q.rm>.2?-1:7)&&q.rv<.02+.028*Math.min(1,(y-8)/34))o=1;
     if(cover>9&&y<=20){if(q.lake>.3)return o?2:3;if(q.lake>.255)return-1;}return o;},
-  caveLife(b,m,C,ox,oz){const S=this.seed;for(let z=0;z<16;z++)for(let x=0;x<16;x++){const X=ox+x,Z=oz+z,lim=Math.min(C[z<<4|x].h-7,66);if(lim<6)continue;const heat=this.t.n2(X*.0105+500,Z*.0105),fun=this.h.n2(X*.0115-300,Z*.0115);
-    for(let y=4;y<lim;y++){const i=y<<8|z<<4|x;if(b[i]!==0)continue;const u=b[i-256],o=b[i+256],q=hash3(S,X,y+500,Z),fl=u&&u!==16&&D.B[u].opaque,cl=o&&D.B[o].opaque;if(!fl&&!cl)continue;
+  // The great hollows: halls big enough to get lost in. k: 0 crystal, 1 mushroom forest, 2 ember
+  hollow(X,Z,c){const s=sstep(.1,.34,this.e.n2(X*.0058+900,Z*.0058+40));if(s<=0)return null;const t=this.h.n2(X*.0034-700,Z*.0034+210),k=t>.16?1:t<-.16?2:0,pl=sstep(.5,.72,this.b.n2(X*.047+70,Z*.047)),w=this.a.n2(X*.022+33,Z*.022),wet=w>.3&&s>.6;const fl=wet?10:13+Math.round(1.6+1.6*this.d.n2(X*.05,Z*.05)+pl*8);let cl=Math.round(13+s*(19+6*this.w.n2(X*.02+5,Z*.02))-pl*16);cl=Math.min(cl,Math.floor(c.h)-11);return cl-fl<3?null:{s,k,fl,cl,wet};},
+  // a wide round shaft in open country above a hollow
+  sinkAt(x0,z0,key,q){let b=null;for(let i=0;i<26;i++){const a=i*2.4,r=i*3.2,x=Math.round(x0+Math.cos(a)*r),z=Math.round(z0+Math.sin(a)*r),c=this.raw(x,z);if(c.h<SEA+3||c.h>82||c.mask>.35||c.b===0)continue;const h=this.hollow(x,z,c);if(!h||h.s<.75||h.wet)continue;if(['spire','hamlet','keep','ruin','delve','wild'].some(k=>this.near(k,x,z,80).some(p=>Math.hypot(p.x-x,p.z-z)<p.rad*1.7+12)))continue;b={kind:'sink',x,z,y:Math.floor(c.h),fl:h.fl,k:h.k,b:c.b,rad:8,key,q};break;}return b;},
+  drawSink(set,s,ox,oz){const S=this.seed;for(let X=Math.max(ox,s.x-9);X<=Math.min(ox+15,s.x+9);X++)for(let Z=Math.max(oz,s.z-9);Z<=Math.min(oz+15,s.z+9);Z++){const i=X-s.x,k=Z-s.z,d=Math.hypot(i,k),top=this.surf(X,Z),a=Math.atan2(k,i);if(d<=6.3)for(let y=s.fl;y<=top+13;y++){if(y>top){set(X,y,Z,0);continue;}let w=((s.y-y)*.42-a)%6.283;if(w<0)w+=6.283;const step=d>2.9&&(w<.62||w>5.95)&&y<=s.y&&y>s.fl;set(X,y,Z,step?(hash3(S,X,y,Z)<.25?49:1):0);}
+      if(d<=8.2&&d>6.3){for(let y=s.fl;y<=s.fl+6;y++)set(X,y,Z,0);if(hash3(S,X,9,Z)<.3)set(X,top,Z,6);for(let y=s.fl+8;y<top-2;y+=3)if(d<7.2&&hash3(S,X,y,Z)<.1)set(X,y,Z,s.k===2?30:157);}
+      if(d<=8.2)set(X,s.fl-1,Z,[12,111,11][s.k]);if(d<2.7){for(let y=s.fl-4;y<s.fl;y++)set(X,y,Z,9);set(X,s.fl-5,Z,1);}else if(d<3.8)for(let y=s.fl-5;y<s.fl-1;y++)set(X,y,Z,1);}},
+  hollowLife(b,m,CC,ox,oz){const S=this.seed;for(let z=0;z<16;z++)for(let x=0;x<16;x++){const h=CC[z<<4|x].ho;if(!h)continue;const X=ox+x,Z=oz+z,inn=x>0&&x<15&&z>0&&z<15;for(let y=h.fl-1;y<=h.cl+1;y++){const i=y<<8|z<<4|x;if(b[i]!==0)continue;const u=b[i-256],o=b[i+256],q=hash3(S,X,y+900,Z),fl=u&&D.B[u].opaque&&u!==16,cl=o&&D.B[o].opaque;if(!fl&&!cl)continue;
+      if(fl){b[i-256]=h.k===1?111:h.k===2?11:q<.6?12:1;
+        if(q>.9965){let n=2+(q*1e6|0)%5;if(h.k===2)continue;for(let j=0;j<n&&b[i+j*256]===0;j++)b[i+j*256]=h.k===1?27:157;if(h.k===1){const t=y+n;if(x>2&&x<13&&z>2&&z<13&&t<h.cl-1)for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){if(a*a+c*c>6)continue;const e=i+n*256+c*16+a;if(b[e]===0)b[e]=28;}}}
+        else if((q>.9932||q>.972&&q<.985)&&h.k===0){b[i]=157;if(inn)for(const e of[1,-1,16,-16])if(b[i+e]===0&&b[i+e-256]&&hash3(S,X+e,y,Z)<.6)b[i+e]=157;}
+        else if(q>.9925&&q<.9932){b[i]=59;m[i]=9;}
+        else if(q<(h.k===1?.07:.045))b[i]=h.k===0?158:h.k===1?39:159;else if(q>.985&&q<.9925&&h.k===2&&b[i-512]&&D.B[b[i-512]].opaque&&inn&&[1,-1,16,-16].every(k=>D.B[b[i-256+k]]?.opaque))b[i-256]=10;}
+      else if(cl){if(h.k===1&&q<.09){for(let j=0;j<2+q*70&&b[i-j*256]===0;j++)b[i-j*256]=109;}else if(q>.987){const n=1+(q*1e5|0)%4;for(let j=0;j<n&&b[i-j*256]===0;j++)b[i-j*256]=h.k===0?157:h.k===2?11:28;if(h.k===0&&q>.996)b[i+256]=35;}}}}},
+  caveLife(b,m,C,ox,oz,HO){const S=this.seed;for(let z=0;z<16;z++)for(let x=0;x<16;x++){const X=ox+x,Z=oz+z,lim=Math.min(C[z<<4|x].h-7,66);if(lim<6)continue;const heat=this.t.n2(X*.0105+500,Z*.0105),fun=this.h.n2(X*.0115-300,Z*.0115);
+    const hh=HO&&HO[z<<4|x].ho;for(let y=4;y<lim;y++){if(hh&&y>=hh.fl-1&&y<=hh.cl+1)continue;const i=y<<8|z<<4|x;if(b[i]!==0)continue;const u=b[i-256],o=b[i+256],q=hash3(S,X,y+500,Z),fl=u&&u!==16&&D.B[u].opaque,cl=o&&D.B[o].opaque;if(!fl&&!cl)continue;
       if(heat>.27){if(fl){b[i-256]=11;if(q<.012&&x>0&&x<15&&z>0&&z<15&&[1,-1,16,-16].every(k=>D.B[b[i-256+k]]?.opaque)&&b[i-512]&&D.B[b[i-512]].opaque)b[i-256]=10;}}
       else if(heat<-.27){if(fl){b[i-256]=q<.6?7:8;if(q>.985)b[i]=110;}if(cl&&q<.05){b[i]=1;m[i]=5;if(b[i-256]===0){b[i-256]=1;m[i-256]=7;}continue;}}
       else if(fun>.24&&fl){b[i-256]=111;if(q<.09)b[i]=39;else if(q>.988&&x>2&&x<13&&z>2&&z<13){let h=0;while(h<9&&b[i+(h+1)*256]===0)h++;if(h>=4){const t=Math.min(h-1,3+(q*1e5|0)%5);for(let k=0;k<t;k++)b[i+k*256]=27;for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++){if(a*a+c*c>5)continue;const n=i+t*256+c*16+a;if(b[n]===0)b[n]=28;}}}}
@@ -114,5 +128,5 @@ Object.assign(Gen.prototype,{
       for(let i=-4;i<=5;i++)for(let n=-4;n<=5;n++){const e=Math.max(Math.abs(i-.5),Math.abs(n-.5)),tr=i>=0&&i<2&&n>=0&&n<2;if(tr)continue;at(i,8,n,43);for(let j=9;j<12;j++)at(i,j,n,0);if(e>4)at(i,9,n,43,(i+n)%2?7:1);}for(let j=1;j<10;j++)at(0,j,-1,62,2<<3);at(3,9,3,59,1);at(-3,9,3,60);at(3,9,-3,58);at(-3,9,-3,53);}},
   // ---- boats that never made it ----
   drawBarge(set,s){const{x,y,z}=s,t=s.q(7)<.5,at=(i,j,k,id,m)=>t?set(x+i,y+j,z+k,id,m):set(x+k,y+j,z+i,id,m);for(let i=-9;i<=9;i++){const w=Math.round(3.4*Math.sqrt(Math.max(0,1-(i/9.6)**2)));for(let k=-w;k<=w;k++)for(let j=0;j<5;j++){const sd=Math.abs(k)===w||Math.abs(i)===9;if(s.q(i*11+k*5+j*3)<.16)continue;if(j===0||sd)at(i,j+(i>5?1:0),k,j===4?43:21);}}for(let j=1;j<11;j++)if(s.q(j)>.1)at(-1,j,0,17);for(let i=-3;i<2;i++)at(i,8,0,70,6);at(3,1,0,59,2);at(5,2,1,59,1);at(-5,1,0,119);at(-4,1,1,105);},
-  extras(set,ox,oz){for(const s of this.near('hamlet',ox+8,oz+8,VRAD[2]+14))this.drawVillage(set,s,ox,oz);for(const s of this.near('delve',ox+8,oz+8,48))this.drawDelve(set,s,ox,oz);for(const s of this.near('wild',ox+8,oz+8,22))this.drawSite(set,s,ox,oz);for(const s of this.near('barge',ox+8,oz+8,20))this.drawBarge(set,s);}
+  extras(set,ox,oz){for(const s of this.near('hamlet',ox+8,oz+8,VRAD[2]+14))this.drawVillage(set,s,ox,oz);for(const s of this.near('delve',ox+8,oz+8,48))this.drawDelve(set,s,ox,oz);for(const s of this.near('wild',ox+8,oz+8,22))this.drawSite(set,s,ox,oz);for(const s of this.near('barge',ox+8,oz+8,20))this.drawBarge(set,s);if(this.opt.v>=4)for(const s of this.near('sink',ox+8,oz+8,20+84))if(Math.abs(s.x-ox-8)<18&&Math.abs(s.z-oz-8)<18)this.drawSink(set,s,ox,oz);}
 });
