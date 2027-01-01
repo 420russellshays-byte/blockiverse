@@ -102,3 +102,23 @@ function meshFar(G,tx,tz){const S=8,N=16,B=new Buf(1400),T={};const get=(i,k)=>{
     const lay=water?D.texI.water:c.b===8&&c.h>84?D.texI.snow:c.b===8&&c.amp>5?D.texI.slate:D.B[bi.top].top,t=water?hex(bi.w).map(v=>v*.8):bi.top===3&&!(c.b===8&&c.h>84)?hex(bi.g):Wh;f(x,h-20,z,x+S,h,z+S,lay,t,nb);
     const den=[0,0,.13,.5,.5,0,.4,.38,.05,.1,.36,0,.05,.6][c.b]||0,q=hash3(G.seed,tx*16+i,61,tz*16+k);if(!water&&c.amp<=0&&!c.flat&&q<den*1.5){const lf=[22,22,22,18,20,22,28,24,24,11,26,22,22,24][c.b],tall=[7,7,7,8,13,6,9,12,9,4,7,7,7,24][c.b],w=[5,5,5,5,3,4,5,4,4,2,6,4,5,6][c.b],ox=x+1+q*20%3,oz=z+1+q*70%3;f(ox,h+tall*.4,oz,ox+w,h+tall,oz+w,D.B[lf].side,Wh);f(ox+w/2-.5,h,oz+w/2-.5,ox+w/2+.5,h+tall*.5,oz+w/2+.5,D.texI.broadbark,Wh);}}
   return B.out();}
+
+// Sorts the faces of a finished chunk by height (eight floors of 16) and by the way they point, and works out which sides of
+// each floor can be seen from which others. The game uses that to leave out everything that cannot be seen: the backs of
+// blocks, and caves closed in by rock.
+function sortMesh(r,nb){
+  const n=r.solid.byteLength/80,src=new Uint32Array(r.solid),b=new Uint8Array(r.solid),s=new Int16Array(r.solid),key=new Uint8Array(n),seg=new Uint32Array(57);let sun=0;
+  for(let q=0;q<n;q++){const p=q*80;let y0=32767,y1=-32768;for(let k=0;k<4;k++){const y=s[q*40+k*10+1];if(y<y0)y0=y;if(y>y1)y1=y;}let d=b[p+10]&7;if(b[p+11]&32||d>5)d=6;
+    const f=Math.max(0,Math.min(7,((y0+y1)/2+(d===2?-1:d===3?1:0))>>8));key[q]=f*7+d;seg[key[q]+1]++;if(b[p+12]|b[p+32]|b[p+52]|b[p+72])sun|=1<<f;}
+  for(let i=0;i<56;i++)seg[i+1]+=seg[i];const at=seg.slice(),out=new Uint32Array(src.length);for(let q=0;q<n;q++){const o=at[key[q]]++*20,a=q*20;for(let i=0;i<20;i++)out[o+i]=src[a+i];}
+  // which sides of a floor are joined by open space: a flood through everything that is not solid
+  const c=nb[4],con=new Uint8Array(48),seen=new Uint8Array(4096),st=new Int16Array(4096);
+  for(let f=0;f<8;f++){const B=f<<12;let open=0;for(let i=0;i<4096;i++){const o=isOpq(c.b[B+i],c.m[B+i])?1:0;seen[i]=o;open+=1-o;}
+    if(open>3840){con.fill(63,f*6,f*6+6);continue;} // a sixteenth or less of it is solid: too little to hide anything
+    for(let i0=0;i0<4096;i0++){const x0=i0&15,z0=i0>>4&15,y0=i0>>8;if(seen[i0]||!(x0===0||x0===15||z0===0||z0===15||y0===0||y0===15))continue;let t=0,m=0;st[t++]=i0;seen[i0]=1;
+      while(t){const i=st[--t],x=i&15,z=i>>4&15,y=i>>8;
+        if(x===15)m|=1;else if(!seen[i+1]){seen[i+1]=1;st[t++]=i+1;}if(x===0)m|=2;else if(!seen[i-1]){seen[i-1]=1;st[t++]=i-1;}
+        if(y===15)m|=4;else if(!seen[i+256]){seen[i+256]=1;st[t++]=i+256;}if(y===0)m|=8;else if(!seen[i-256]){seen[i-256]=1;st[t++]=i-256;}
+        if(z===15)m|=16;else if(!seen[i+16]){seen[i+16]=1;st[t++]=i+16;}if(z===0)m|=32;else if(!seen[i-16]){seen[i-16]=1;st[t++]=i-16;}}
+      for(let e=0;e<6;e++)if(m>>e&1)con[f*6+e]|=m;}}
+  r.solid=out.buffer;r.seg=seg;r.con=con;r.sun=sun;return r;}

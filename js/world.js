@@ -32,7 +32,7 @@ class World{
   // ---- streaming ----
   stream(px,pz,dir){const cx=Math.floor(px)>>4,cz=Math.floor(pz)>>4,R=this.rd;if(this.ringR!==R){this.ringR=R;this.ring=[];for(let x=-R-1;x<=R+1;x++)for(let z=-R-1;z<=R+1;z++)if(x*x+z*z<=(R+1.5)*(R+1.5))this.ring.push([x,z,x*x+z*z]);this.ring.sort((a,b)=>a[2]-b[2]);}
     this.cx=cx;this.cz=cz;const cap=Math.max(1,this.pool.length)*2;let fly=this.pool.reduce((s,p)=>s+p.busy,0);
-    if(cx!==this.lx||cz!==this.lz){this.lx=cx;this.lz=cz;for(const[k,c]of this.chunks)if(Math.max(Math.abs(c.x-cx),Math.abs(c.z-cz))>R+3){this.gfx.drop(c.solid);this.gfx.drop(c.trans);this.chunks.delete(k);this.bus('unload',c);}}
+    if(cx!==this.lx||cz!==this.lz){this.lx=cx;this.lz=cz;for(const[k,c]of this.chunks)if(Math.max(Math.abs(c.x-cx),Math.abs(c.z-cz))>R+3){this.gfx.drop(c.solid);this.gfx.drop(c.trans);this.chunks.delete(k);Cull.ver++;this.bus('unload',c);}}
     if(fly>=cap)return;
     // urgent: blocks the player just changed
     for(const c of this.chunks.values())if(c.hot===2&&c.light&&c.mver!==c.ver&&!c.meshing){if(this.sendMesh(c)&&++fly>=cap+2)return;}
@@ -40,10 +40,10 @@ class World{
       if(!c.b){if(!c.req){c.req=1;this.job({t:'gen',x,z,d:this.dim,e:this.epoch});if(++fly>=cap)return;}}
       else if(d<=R*R+1&&c.mver!==c.ver&&!c.meshing){if(this.sendMesh(c)&&++fly>=cap)return;}}}
   sendMesh(c){const nb=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const n=this.chunk(c.x+b,c.z+a);if(!n||!n.b)return false;nb.push({b:n.b,m:n.m,biome:n.biome});}c.meshing=1;c.hot=0;this.job({t:'mesh',x:c.x,z:c.z,d:this.dim,e:this.epoch,v:c.ver,nb});return true;}
-  job(j){if(!this.pool.length){if(j.t==='gen')this.done({...j,c:this.gen.chunk(j.x,j.z,j.d)});else this.done({...j,r:meshChunk(j.nb)});return;}let p=this.pool[0];for(const q of this.pool)if(q.busy<p.busy)p=q;p.busy++;p.w.postMessage(j);}
+  job(j){if(!this.pool.length){if(j.t==='gen')this.done({...j,c:this.gen.chunk(j.x,j.z,j.d)});else this.done({...j,r:sortMesh(meshChunk(j.nb),j.nb)});return;}let p=this.pool[0];for(const q of this.pool)if(q.busy<p.busy)p=q;p.busy++;p.w.postMessage(j);}
   done(r){if(r.e!==this.epoch||this.dead)return;const c=this.chunk(r.x,r.z);if(!c)return;
     if(r.t==='gen'){c.b=r.c.b;c.m=r.c.m;c.biome=r.c.biome;const e=this.edits[this.dim].get(ck(c.x,c.z));if(e)for(const[i,v]of e){c.b[i]=v&255;c.m[i]=v>>8;}this.scan(c);this.spinDirty=true;this.stats.gen++;this.bus('load',c);}
-    else{c.meshing=0;c.mver=r.v;this.gfx.drop(c.solid);this.gfx.drop(c.trans);c.solid=this.gfx.mesh(r.r.solid);c.trans=this.gfx.mesh(r.r.trans);c.light=r.r.light;c.top=r.r.top;this.stats.mesh++;}}
+    else{c.meshing=0;c.mver=r.v;this.gfx.drop(c.solid);this.gfx.drop(c.trans);c.solid=this.gfx.mesh(r.r.solid);if(c.solid)c.solid.seg=r.r.seg;c.con=r.r.con;c.sun=r.r.sun;Cull.ver++;c.trans=this.gfx.mesh(r.r.trans);c.light=r.r.light;c.top=r.r.top;this.stats.mesh++;}}
   // ---- block simulation, 20 times a second ----
   step(){this.tick++;const s=this.sched.get(this.tick);if(s){this.sched.delete(this.tick);let n=0;for(const[x,y,z]of s.values()){if(n++>600){this.later(x,y,z,1);continue;}this.update(x,y,z);}}}
   update(x,y,z){const id=this.get(x,y,z);if(id<=0)return;const b=D.B[id],m=this.meta(x,y,z),below=this.get(x,y-1,z);
