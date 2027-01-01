@@ -16,6 +16,8 @@ class World{
   light(x,y,z){x=Math.floor(x);y=Math.floor(y);z=Math.floor(z);if(y>=H)return[1,0,0,0];const c=this.at(x,z);if(y<0||!c||!c.light)return[this.dim?.6:.8,0,0,0];const l=c.light[y<<8|(z&15)<<4|x&15];return[(l&15)/15,(l>>4&15)/15,(l>>8&15)/15,(l>>12)/15];}
   biome(x,z){const c=this.at(x,z);return c&&c.biome?c.biome[(z&15)<<4|x&15]:2;}
   solidAt(x,y,z){const id=this.get(x,y,z);if(id<0)return true;const b=D.B[id];if(!b.solid)return false;if(id===94&&this.meta(x,y,z)&1)return false;return true;}
+  // seaweed and coral stand in water, so the block they fill counts as wet
+  wet(x,y,z){const q=this.get(x,y,z);return q===9||(q===115||q===114)&&y<=SEA;}
   ground(x,z,from=H-1){for(let y=from;y>0;y--)if(this.solidAt(x,y,z)&&!D.B[this.get(x,y,z)]?.leaf)return y+1;return -1;}
   ready(x,z,r=1){for(let i=-r;i<=r;i++)for(let k=-r;k<=r;k++){const c=this.chunk((x>>4)+i,(z>>4)+k);if(!c||!c.light)return false;}return true;}
   // ---- edits ----

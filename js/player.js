@@ -90,7 +90,7 @@ Object.assign(Game.prototype,{
     for(const b in p.buffs)if((p.buffs[b]-=dt)<=0){delete p.buffs[b];UI.dirty=true;}
     p.inv-=dt;p.hurtT=Math.max(0,(p.hurtT||0)-dt*2);p.swing=Math.max(0,p.swing-dt*4.2);p.useCd=(p.useCd||0)-dt;p.atk=(p.atk||0)-dt;
     if(p.alive&&this.mode!=='create'){const run=p.run&&p.moving;p.belly=Math.max(0,p.belly-dt*(run?.024:.0085)*(this.diff.peace?0:1));if(p.belly>13&&p.hp<this.maxHp()&&(p.rg=(p.rg||0)+dt)>3){p.rg=0;p.hp=Math.min(this.maxHp(),p.hp+1);p.belly-=.25;UI.dirty=true;}if(this.buff('regen')&&(p.rb=(p.rb||0)+dt)>1){p.rb=0;p.hp=Math.min(this.maxHp(),p.hp+1);UI.dirty=true;}if(p.belly<=0&&(p.st=(p.st||0)+dt)>4&&p.hp>2){p.st=0;this.hurt(1,'an empty belly');}
-      const hb=W.get(Math.floor(p.p[0]),Math.floor(this.eye()[1]),Math.floor(p.p[2]));if(hb===9&&!this.buff('swim')){p.air-=dt;if(p.air<=0){p.air=1;this.hurt(2,'the deep water');}}else p.air=Math.min(10,p.air+dt*5);
+      const hq=[Math.floor(p.p[0]),Math.floor(this.eye()[1]),Math.floor(p.p[2])],hb=W.wet(...hq)?9:W.get(...hq);if(hb===9&&!this.buff('swim')){p.air-=dt;if(p.air<=0){p.air=1;this.hurt(2,'the deep water');}}else p.air=Math.min(10,p.air+dt*5);
       if(D.B[hb]&&OPQ[hb]&&!p.ride&&(p.sf=(p.sf||0)+dt)>.6){p.sf=0;this.hurt(1,'being squashed');}
       const ft=[Math.floor(p.p[0]),Math.floor(p.p[1]+.2),Math.floor(p.p[2])];if(W.get(...ft)===10&&!this.buff('ward')&&(p.em=(p.em||0)+dt)>.4){p.em=0;this.hurt(4,'emberflow');p.burn=3;}if(p.burn>0){p.burn-=dt;if(W.get(...ft)===9)p.burn=0;if((p.bt=(p.bt||0)+dt)>1){p.bt=0;this.hurt(1,'burning');}E.puff([p.p[0],p.p[1]+1,p.p[2]],1,'#ff8b3d',{em:2,g:-3});}
       if(W.biome(ft[0],ft[2])===7&&this.day<.25&&!this.under&&!this.inv.suit&&W.light(...ft)[0]>.8&&W.light(...ft)[1]<.3&&(p.fr=(p.fr||0)+dt)>9){p.fr=0;this.hurt(1,'the cold');this.toast('It is freezing. Get by a light or wear a coat.');}}
@@ -106,7 +106,7 @@ Object.assign(Game.prototype,{
     if((this.mp=(this.mp||0)+dt)>.7){this.mp=0;UI.mapScan&&UI.mapScan();}},
   movePlayer(dt,ui){const p=this.p,W=this.world,K=n=>!ui&&this.k(n);let mx=(K('right')?1:0)-(K('left')?1:0)+(this.pad?.x||0),mz=(K('back')?1:0)-(K('fwd')?1:0)+(this.pad?.z||0);const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;}
     const sy=Math.sin(p.yaw),cy=Math.cos(p.yaw),wx=mx*cy+mz*sy,wz=-mx*sy+mz*cy;const jump=K('jump')||(!ui&&this.pad?.jump);p.moving=l>.1;
-    const jp=jump&&!p.jh;p.jh=jump;const x=Math.floor(p.p[0]),z=Math.floor(p.p[2]),bd=W.get(x,Math.floor(p.p[1]+.5),z),fluid=bd===9||bd===10;
+    const jp=jump&&!p.jh;p.jh=jump;const x=Math.floor(p.p[0]),z=Math.floor(p.p[2]),bd=W.wet(x,Math.floor(p.p[1]+.5),z)?9:W.get(x,Math.floor(p.p[1]+.5),z),fluid=bd===9||bd===10;
     if(p.ride)return this.drive(dt,mx,mz,jump,K);
     if(p.sit){if(l>.1||jp){p.sit=null;p.p[1]+=.6;}else{p.v=[0,0,0];p.stam=100;return;}}
     p.sneak=K('crouch')&&!p.fly;const want=p.sneak?1.45:1.78;if(want<p.h)p.h=want;else if(want>p.h){const o={...p,h:want,p:[p.p[0],p.p[1]+.01,p.p[2]],v:[0,0,0]};let ok=true;for(const c of[-.29,.29])for(const e of[-.29,.29]){const X=Math.floor(p.p[0]+c),Z=Math.floor(p.p[2]+e),Y=Math.floor(p.p[1]+1.75);if(W.solidAt(X,Y,Z)&&boxesOf(W.get(X,Y,Z),W.meta(X,Y,Z)).some(b=>b[1]<12))ok=false;}if(ok)p.h=want;}
@@ -134,7 +134,7 @@ Object.assign(Game.prototype,{
     const hv=Math.hypot(p.v[0],p.v[2]);p.spd=hv;if(p.ground){p.walk+=hv*dt;this.stats.walk=(this.stats.walk||0)+hv*dt;if((p.sd=(p.sd||0)+hv*dt)>2.1){p.sd=0;const b=D.B[W.get(x,Math.floor(p.p[1]-.2),z)];if(!p.sneak)this.sfx('step',null,b?b.snd:'soil');}}
     if(fluid&&!p.wasF&&vy<-4){this.sfx('splash');this.ents.puff([p.p[0],Math.floor(p.p[1])+1,p.p[2]],26,'#dff6ff',{s:5});}p.wasF=fluid;
     const near=W.get(x,Math.floor(p.p[1]),z);if(near===116&&this.under){if((p.rf=(p.rf||0)+dt)>.8){p.rf=0;this.sfx('swap');const h=this.riftHome||this.origin;this.goTo(h,0);}}else p.rf=0;if(D.B[W.get(Math.floor(p.p[0]+wx*.5),Math.floor(p.p[1]+.4),Math.floor(p.p[2]+wz*.5))]?.hurt&&l>.1)this.hurt(1,'a Dune Bulb');},
-  drive(dt,mx,mz,jump,K){const p=this.p,W=this.world,e=p.ride,t=e.type;p.fall=0;const f=-mz,tn=-mx;const run=K('sprint');const wat=W.get(Math.floor(p.p[0]),Math.floor(p.p[1]+.3),Math.floor(p.p[2]))===9;e.sp=e.sp||0;if(e.head===undefined)e.head=e.yaw-Math.PI;
+  drive(dt,mx,mz,jump,K){const p=this.p,W=this.world,e=p.ride,t=e.type;p.fall=0;const f=-mz,tn=-mx;const run=K('sprint');const wat=W.wet(Math.floor(p.p[0]),Math.floor(p.p[1]+.3),Math.floor(p.p[2]));e.sp=e.sp||0;if(e.head===undefined)e.head=e.yaw-Math.PI;
     if(t==='loper'){e.head=p.yaw;e.sp+=(f*(run?13:8)-e.sp)*.06;if(jump&&p.ground)p.v[1]=11;p.v[1]-=24*dt;}
     else if(t==='buggy'){e.sp+=(f*(run?21:15)-e.sp)*(f?.018:.025);e.head+=tn*dt*2.3*Math.min(1,Math.abs(e.sp)/6)*Math.sign(e.sp||1);if(wat)e.sp*=.94;if(jump&&p.ground)p.v[1]=8.5;p.v[1]-=24*dt;}
     else if(t==='skiff'){e.sp+=(f*(wat?(run?15:11):1)-e.sp)*.02;e.head+=tn*dt*1.9*Math.min(1,Math.abs(e.sp)/4);const s=W.get(Math.floor(p.p[0]),Math.floor(p.p[1]+.05),Math.floor(p.p[2]))===9;p.v[1]+=s?(3-p.v[1]*5)*dt*4:-16*dt;}
@@ -181,7 +181,7 @@ Object.assign(Game.prototype,{
   drawHand(gx){const p=this.p,it=p.held(),l=this.world.light(...this.eye());if(this.glow())l[1]=Math.max(l[1],.6),l[2]=Math.max(l[2],.5),l[3]=Math.max(l[3],.3);const V=M4.chain(M4.ry(p.yaw),M4.rx(p.pitch)),b=this.set.calm?0:1,w=p.walk*2.6,m=Math.min(1,(p.spd||0)/5)*(p.ground?1:0)*b;p.sm=mix(p.sm||0,m,.15);const bx=Math.sin(w)*.02*p.sm,by=-Math.abs(Math.cos(w))*.022*p.sm;const s=Math.sin((1-p.swing)*Math.PI)*(p.swing>0?1:0);const sl=p.lastSel!==p.sel?(p.lastSel=p.sel,p.eq=1):0;p.eq=Math.max(0,(p.eq||0)-.08);
     const eat=p.eat>0?1:0,g=p.guard?1:0,dr=p.draw||0;const sk=C3(LOOKS.skin[this.look.skin||0]),sl2=this.inv.suit?C3(D.I[this.inv.suit.id].col):C3(LOOKS.outfits[this.look.outfit||0][1]);
     const M=M4.chain(V,M4.tr(.34+bx-s*.16-eat*.22-g*.24-dr*.2,-.31+by-p.eq*.3+s*.1+eat*.1+g*.08+dr*.06,-.56-s*.16+dr*.1),M4.rx(-s*1.1-eat*(.3+Math.sin(this.clock*22)*.1)),M4.ry(s*.5+g*1.1));
-    if(!it||D.I[it.id].block!==undefined||true){const A=M4.chain(M,M4.tr(.06,-.1,.12),M4.rx(1.05),M4.rz(-.12));gx.box(M4.mul(A,M4.tr(0,.17,0)),.07,.2,.075,.03,sl2,0,l);gx.box(M4.mul(A,M4.tr(0,-.06,0)),.075,.07,.08,.035,sk,0,l);}
-    if(it){const id=it.id;if(D.I[id].block!==undefined)this.drawHeld(gx,M4.chain(M,M4.tr(-.02,.03,-.06)),id,l,true);else{const tool=D.I[id].tool||D.I[id].bow||D.I[id].caster||D.I[id].rod||D.I[id].grapple;this.ents.voxelItem(gx,id,M4.chain(M,M4.tr(-.01,tool?.12:.02,-.1),M4.ry(D.I[id].bow?-1.9:-1.25),M4.rz(.12+dr*.2),M4.sc(tool?.03:.012)),l);}}},
+    if(!it||D.I[it.id].block!==undefined||true){const A=M4.chain(M,M4.tr(.05,-.045,.07),M4.rx(1.05),M4.rz(-.12));gx.box(M4.mul(A,M4.tr(0,.17,0)),.054,.2,.058,.025,sl2,0,l);gx.box(M4.mul(A,M4.tr(0,-.06,0)),.06,.07,.064,.03,sk,0,l);}
+    if(it){const id=it.id;if(D.I[id].block!==undefined)this.drawHeld(gx,M4.chain(M,M4.tr(-.01,.035,-.03)),id,l,true);else{const tool=D.I[id].tool||D.I[id].bow||D.I[id].caster||D.I[id].rod||D.I[id].grapple;this.ents.voxelItem(gx,id,M4.chain(M,tool?M4.tr(-.035,.1,-.06):M4.tr(.02,.05,-.01),M4.ry(D.I[id].bow?-1.9:-1.25),M4.rz(.12+dr*.2),M4.sc(tool?.03:.0135)),l);}}},
   glow(){return this.fit(this.p.held(),'bright')||this.charm('glow')||this.buff('glow')||(this.p.held()&&D.B[this.p.held().id]?.light);}
 });

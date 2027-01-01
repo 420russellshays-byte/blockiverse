@@ -71,9 +71,9 @@ class Ents{
       e.flash=Math.max(0,e.flash-dt*5);e.inv=Math.max(0,(e.inv||0)-dt);e.cd-=dt;e.tt-=dt;e.love=Math.max(0,(e.love||0)-dt);e.agro=Math.max(0,(e.agro||0)-dt);if(e.slow>0){e.slow-=dt;if(Math.random()<.15)this.puff([e.p[0],e.p[1]+e.h*.6,e.p[2]],1,'#cfeeff',{em:.8,s:1});}if(e.baby){e.scale=Math.min(1,.5+e.age/240);if(e.age>120)e.baby=false;}
       if(e.eco&&e.d>72)continue;if(e.d>90&&!e.eco&&!e.tame&&!e.s.boss&&!e.s.npc&&!e.keep&&!e.s.veh){e.dead=true;continue;}
       if(e.ridden)continue;if(e.still){e.t-=dt;e.v[0]=e.v[2]=0;e.spd=0;if(!e.s.fly&&!e.s.swim){e.v[1]-=24*dt;W.move(e,dt);}else e.v[1]=0;continue;}
-      if(e.type==='train'){g.trainAlone(e,dt);continue;}if(e.s.veh){const wat=W.get(Math.floor(e.p[0]),Math.floor(e.p[1]+.25),Math.floor(e.p[2]))===9;e.v[1]+=(wat&&e.type==='skiff'?20-e.v[1]*6:-24)*dt;e.v[0]*=.92;e.v[2]*=.92;W.move(e,dt);continue;}
+      if(e.type==='train'){g.trainAlone(e,dt);continue;}if(e.s.veh){const wat=W.wet(Math.floor(e.p[0]),Math.floor(e.p[1]+.25),Math.floor(e.p[2]));e.v[1]+=(wat&&e.type==='skiff'?20-e.v[1]*6:-24)*dt;e.v[0]*=.92;e.v[2]*=.92;W.move(e,dt);continue;}
       this.ai(e,dt,dx,dy,dz,d);
-      const inW=W.get(Math.floor(e.p[0]),Math.floor(e.p[1]+.4),Math.floor(e.p[2]))===9;
+      const inW=W.wet(Math.floor(e.p[0]),Math.floor(e.p[1]+.4),Math.floor(e.p[2]));
       if(e.s.boss){for(let i=0;i<3;i++)e.p[i]+=e.v[i]*dt;}else{if(e.s.swim){if(!inW){e.v[1]-=20*dt;if(e.ground&&Math.random()<.05)e.v[1]=4;}}else if(!e.s.fly)e.v[1]+=(inW?(6-e.v[1]*3):-24)*dt;W.move(e,dt,e.s.w>1?1.01:.6);
         if((e.hitX||e.hitZ)&&e.ground&&!e.s.fly&&e.mv)e.v[1]=7.6;}
       const hv=Math.hypot(e.v[0],e.v[2]);e.walk+=hv*dt*(e.s.hop?1:4.2/Math.max(.5,e.h));e.spd=hv;
@@ -109,7 +109,7 @@ class Ents{
     if(e.st==='flee'){if(e.tt<=0)e.st='idle';else{if(this.cliff(e))e.yaw+=.6;else this.go(e,-dx,-dz,s.sp*2.1);return;}}
     if(s.npc){const home=e.home,night=g.day<.25;if(e.d<4.5){const a=Math.atan2(dx,dz);let q=Math.atan2(Math.sin(a-e.yaw),Math.cos(a-e.yaw));e.yaw+=q*.1;e.v[0]*=.7;e.v[2]*=.7;e.mv=false;return;}if(e.tt<=0){e.tt=4+r()*7;e.st=r()<.55?'walk':'idle';const R=night?3:12;e.to=[home[0]+(r()-.5)*2*R,home[2]+(r()-.5)*2*R];}if(e.st==='walk'){const x=e.to[0]-e.p[0],z=e.to[1]-e.p[2];if(Math.hypot(x,z)<1)e.st='idle';else{this.go(e,x,z,s.sp);return;}}e.v[0]*=.8;e.v[2]*=.8;e.mv=false;return;}
     if(e.tt<=0){e.tt=2+r()*5;e.st=r()<.55?'walk':'idle';e.dir=r()*6.28;if(s.snd&&r()<.12&&e.d<24)g.sfx('cry',e.p,s.snd);if(e.type==='snoutle'&&r()<.02&&e.d<30){this.drop([290,292,268][r()*3|0],1,e.p);this.puff(e.p,8,'#9a674f');}}
-    if(s.fly||s.swim){const lim=s.swim?null:(s.high?112:W.ground(Math.floor(e.p[0]),Math.floor(e.p[2]),Math.min(H-1,Math.floor(e.p[1])+2))+2.5);e.v[0]+=(Math.sin(e.dir||0)*s.sp-e.v[0])*.04;e.v[2]+=(Math.cos(e.dir||0)*s.sp-e.v[2])*.04;e.yaw=Math.atan2(e.v[0],e.v[2]);if(s.swim){const up=W.get(Math.floor(e.p[0]),Math.floor(e.p[1]+.8),Math.floor(e.p[2]))===9;e.v[1]+=((up?Math.sin(e.t*.7)*.5:-.8)-e.v[1])*.1;}else e.v[1]+=((lim-e.p[1])*.5+Math.sin(e.t*2)*.5-e.v[1])*.05;if(e.hitX||e.hitZ)e.dir=r()*6.28;return;}
+    if(s.fly||s.swim){const lim=s.swim?null:(s.high?112:W.ground(Math.floor(e.p[0]),Math.floor(e.p[2]),Math.min(H-1,Math.floor(e.p[1])+2))+2.5);e.v[0]+=(Math.sin(e.dir||0)*s.sp-e.v[0])*.04;e.v[2]+=(Math.cos(e.dir||0)*s.sp-e.v[2])*.04;e.yaw=Math.atan2(e.v[0],e.v[2]);if(s.swim){const up=W.wet(Math.floor(e.p[0]),Math.floor(e.p[1]+.8),Math.floor(e.p[2]));e.v[1]+=((up?Math.sin(e.t*.7)*.5:-.8)-e.v[1])*.1;}else e.v[1]+=((lim-e.p[1])*.5+Math.sin(e.t*2)*.5-e.v[1])*.05;if(e.hitX||e.hitZ)e.dir=r()*6.28;return;}
     if(e.st==='walk'&&!this.cliff(e))this.go(e,Math.sin(e.dir),Math.cos(e.dir),s.sp*.7);else{if(e.st==='walk'){e.dir+=2;e.yaw+=.3;}e.v[0]*=.7;e.v[2]*=.7;e.mv=false;}}
   bossAI(e,dt,dx,dy,dz,d){const g=this.g,r=Math.random,ph=e.hp/e.max>.66?0:e.hp/e.max>.33?1:2;if(ph>(e.ph||0)){e.ph=ph;e.shield=6;g.toast('Old Quiet draws the silence close!');for(let i=0;i<3+ph;i++)this.add('hushling',[e.p[0]+(r()-.5)*14,64,e.p[2]+(r()-.5)*14],{wave:{left:0},agro:99});g.sfx('boss',e.p);}
     if(e.shield>0){e.shield-=dt;if(e.shield<=0)e.shield=0;}

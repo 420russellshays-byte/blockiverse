@@ -60,10 +60,10 @@ function meshChunk(nb,under){
       for(let d=0;d<6;d++){const n=FN[d];if(y===0&&d===3)continue;const j=i+n[0]+(n[1]*W+n[2])*W,q=P[j];if(op(j))continue;if(q===id&&TRN[id])continue;if(CUT[id]&&q===id&&d!==2&&((x+y+z)&1))continue;
         const layer=d===2?b.top:d===3?b.bot:b.side;const side=id===3&&d!==2;face(B,x,y,z,i,d,layer,b.tint===1?(d===2?1:side&&d!==3?1:0):0,em|(CUT[id]?16:0)|(id===3&&d!==2&&d!==3?64:0));}
       continue;}
-    if(b.shape==='fluid'){const w=id===9,B=w?transB:solidB,up=P[i+A]===id;const lv=(q)=>P[q]===id?(P[q+A]===id?16:14-(M[q]&7)*1.7):-1;
+    if(b.shape==='fluid'){const w=id===9,B=w?transB:solidB,S=q=>{const t=P[q];return t===id||w&&(t===115||t===114);},up=S(i+A);const lv=(q)=>S(q)?(S(q+A)?16:P[q]!==id?14:14-(M[q]&7)*1.7):-1;
       const hc=[0,0,0,0];for(let k=0;k<4;k++){const c=[[0,0],[1,0],[1,1],[0,1]][k];let s=0,n=0,full=false;for(let a=-1;a<=0;a++)for(let e=-1;e<=0;e++){const v=lv(i+c[0]+a+(c[1]+e)*W);if(v===16)full=true;if(v>=0){s+=v;n++;}else if(!op(i+c[0]+a+(c[1]+e)*W)){s+=1;n+=.4;}}hc[k]=up||full?16:Math.max(1,s/n);}
       const hh=(cx,cz)=>hc[cx?(cz?2:1):(cz?3:0)]|0;const T=w?wt:null;const fl=em|32;
-      for(let d=0;d<6;d++){const n=FN[d],j=i+n[0]+(n[1]*W+n[2])*W,q=P[j];if(q===id)continue;if(d===2?up:op(j))continue;if(y===0&&d===3)continue;if(w&&q===8)continue;const C=FC[d];
+      for(let d=0;d<6;d++){const n=FN[d],j=i+n[0]+(n[1]*W+n[2])*W,q=P[j];if(S(j))continue;if(d===2?up:op(j))continue;if(y===0&&d===3)continue;if(w&&q===8)continue;const C=FC[d];
         const f=d===2&&op(j)?i:j;for(let pass=0;pass<(w&&d===2?2:1);pass++){B.need();for(let k0=0;k0<4;k0++){const k=pass?3-k0:k0,c=C[k];const q3=((z+c[2])*17+x+c[0])*3;B.v((x+c[0])*16,y*16+(c[1]?hh(c[0],c[2]):0),(z+c[2])*16,b.side,k===1||k===2?16:0,k>1?16:0,d,fl,Math.max(SK[f],SK[i])*17,LR[f]*17,LG[f]*17,LB[f]*17,T?T[q3]:255,T?T[q3+1]:255,T?T[q3+2]:255,255);}}}
       continue;}
     if(b.shape==='cross'){let layer=b.side;if(b.crop)layer+=0,layer=D.texI[b.key+Math.min(3,m&3)];if(id===41)layer=(m&1)?b.side:D.texI.bushbare;const q=(z*17+x)*3,t=b.tint?[gt[q],gt[q+1],gt[q+2]]:WHITE;const s=SK[i]*17,r=LR[i]*17,g=LG[i]*17,bl=LB[i]*17;

@@ -68,7 +68,7 @@ class Gen{
     const at=(l,x,y,z)=>{const i=x>>2,j=y>>2,k=z>>2,u=(x&3)/4,v=(y&3)/4,w=(z&3)/4,q=(j*5+k)*5+i,A=L[l];
       const a=A[q]+(A[q+1]-A[q])*u,c=A[q+5]+(A[q+6]-A[q+5])*u,d=A[q+25]+(A[q+26]-A[q+25])*u,e=A[q+30]+(A[q+31]-A[q+30])*u;const f=a+(c-a)*w,g=d+(e-d)*w;return f+(g-f)*v;};
     for(let z=0;z<16;z++)for(let x=0;x<16;x++){
-      const c=C[z<<4|x],B=BIOMES[c.b],h=c.h,X=ox+x,Z=oz+z,top=Math.min(H-2,Math.floor(h+c.amp*1.6)+1);let depth=-1;
+      const c=C[z<<4|x],B=BIOMES[c.b],h=c.h,X=ox+x,Z=oz+z,top=Math.max(SEA,Math.min(H-2,Math.floor(h+c.amp*1.6)+1));let depth=-1;
       for(let y=top;y>=0;y--){const i=y<<8|z<<4|x;let solid;
         if(y<2||y===2&&hash3(S,X,y,Z)<.5){b[i]=16;continue;}
         if(c.amp>0)solid=(h-y)+at(3,x,y,z)*c.amp>0;else solid=y<=Math.floor(h);
@@ -97,7 +97,7 @@ class Gen{
     for(let ccx=cx-1;ccx<=cx+1;ccx++)for(let ccz=cz-1;ccz<=cz+1;ccz++){const r=rng(hash3(S,ccx,5,ccz)*4294967296);
       for(let n=0;n<11;n++){const x=ccx*16+(r()*16|0),z=ccz*16+(r()*16|0),p=r(),q=Math.floor(r()*1e9);const c=this.col(x,z);if(c.flat||c.amp>0||c.ent>.15||c.h<SEA+1)continue;if(v3){const k=this.caveCol(x,z,c);if(k.open&&k.rm>.18&&k.rv<.075)continue;}const y=Math.floor(c.h)+1,dens=[0,0,.13,.5,.5,.12,.4,.38,.1,.14,.36,0,.05,.42][c.b];if(p>dens)continue;tree(set,c.b,x,y,z,rng(q));}}
     // ground cover
-    for(let z=0;z<16;z++)for(let x=0;x<16;x++){const c=C[z<<4|x],X=ox+x,Z=oz+z;let y=Math.min(H-2,Math.floor(c.h+c.amp*1.6)+1);while(y>1&&!b[y<<8|z<<4|x])y--;const g=b[y<<8|z<<4|x],q=hash3(S,X,3,Z),pt=this.h.n2(X*.06,Z*.06),i=(y+1)<<8|z<<4|x;if(b[i])continue;
+    for(let z=0;z<16;z++)for(let x=0;x<16;x++){const c=C[z<<4|x],X=ox+x,Z=oz+z;let y=Math.min(H-2,Math.floor(c.h+c.amp*1.6)+1);while(y>1&&!b[y<<8|z<<4|x])y--;const g=b[y<<8|z<<4|x],q=hash3(S,X,3,Z),pt=this.h.n2(X*.06,Z*.06),i=(y+1)<<8|z<<4|x;if(b[i]&&!(b[i]===9&&g===9))continue;
       if(g===3){const f=[0,0,.3,.22,.2,0,.3,0,.12,0,.26,0,.45,.2][c.b];if(q<f*(1+pt))b[i]=36;else if(q>.985-(pt>.25?.09:0)-(c.b===12?.3:0))b[i]=c.b===12?152:hash3(S,X>>3,8,Z>>3)<.5?37:38;else if(q>.977)b[i]=41,m[i]=1;else if(c.b===6&&q>.94)b[i]=39;else if(c.b===4&&q>.967)b[i]=39;if(c.b===6&&y<=SEA+1&&q<.3)b[i]=40;}
       else if(g===5&&c.b===5&&q>.992)b[i]=42;
       else if(g===9||y<SEA){let fy=y;while(fy>1&&b[fy<<8|z<<4|x]===9)fy--;if(SEA-fy>2&&b[fy<<8|z<<4|x]!==0){const w=(fy+1)<<8|z<<4|x;if(pt>.05&&q<.13){b[w]=114;}else if(pt<-.1&&q<.22){const n=Math.min(SEA-fy-1,2+(q*40|0));for(let k=0;k<n;k++)b[w+k*256]=115;}}}}
