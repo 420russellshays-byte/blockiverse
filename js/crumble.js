@@ -21,6 +21,7 @@ Object.assign(Game.prototype,{
   boom(p,R){const W=this.world,E=this.ents;this.sfx('boom',p);this.event('boom');E.puff(p,90,'#ffb35a',{s:14,em:1.8,z:.14});E.puff(p,40,'#5a5470',{s:9,z:.2,l:1.4});this.shake(1);const n=Math.ceil(R),x0=Math.floor(p[0]),y0=Math.floor(p[1]),z0=Math.floor(p[2]),L=[];for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n;z++){const d=x*x+y*y+z*z;if(d>R*R*(.75+Math.random()*.35))continue;const id=W.get(x0+x,y0+y,z0+z);if(id<=0)continue;const b=D.B[id];if(b.hard<0||b.hard>2.9||b.shape==='fluid')continue;if(id===98){this.bus('fuse',x0+x,y0+y,z0+z);continue;}L.push([d+Math.random(),[x0+x,y0+y,z0+z,id]]);}
     this.crumble(L.sort((a,b)=>a[0]-b[0]).map(c=>c[1]),{k:'boom',time:.9,rate:60,drop:.4});const d=Math.hypot(p[0]-this.p.p[0],p[1]-this.p.p[1]-1,p[2]-this.p.p[2]);if(d<R*2)this.hurt((1-d/(R*2))*15*(this.diff.dmg||.0),'a Popper Charge',p,14);for(const e of E.near(p,R*2,e=>e.s.hp))E.hurt(e,18*(1-e.d/80),p,12);}
 });
+{const P=Game.prototype,b0=P.breakAt;P.breakAt=function(...a){this.mineNow=true;try{return b0.apply(this,a);}finally{this.mineNow=false;}};const c0=P.crumbOne;P.crumbOne=function(J,...a){this.mineNow=J.k==='tree';try{return c0.call(this,J,...a);}finally{this.mineNow=false;}};}
 {const t0=Game.prototype.tickWorld;Game.prototype.tickWorld=function(dt){t0.call(this,dt);this.crumbTick(dt);};
  const u0=Game.prototype.doUndo;Game.prototype.doUndo=function(){this.crumbFlush('erase');return u0.call(this);};
  // the Erase brush notes everything for undo first, then takes the blocks away from the outside in, top first
