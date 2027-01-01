@@ -1,0 +1,17 @@
+// What friends in one world agree on besides blocks: the time, the season, the weather, and what is inside crates.
+'use strict';
+{const j0=UI.joinWorld;UI.joinWorld=function(d,c){j0.call(this,d,c);if(window.BUILD&&d.b&&d.b!==BUILD.n)UI.toast(d.b>BUILD.n?'Your friend has a newer version. Update yours if something looks wrong.':'Your friend has an older version. Ask them to update if something looks wrong.');};}
+Object.assign(Net,{
+  state(g){return{k:'state',t:Math.round(g.time*1e4)/1e4,day:g.dayN,yl:g.yearLen,so:g.seaOff,w:g.wx&&g.wx.k,f:!!g.freeze};},
+  gotState(d){const g=window.G,n=Number.isFinite;if(!g||g.menu||!this.guest)return;if(n(d.t)&&d.t>=0&&d.t<1){const q=Math.abs(d.t-g.time);if(q>.002&&q<.998)g.time=d.t;}if(Number.isInteger(d.day)&&d.day>0&&d.day<1e6)g.dayN=d.day;if(n(d.yl)&&d.yl>=1&&d.yl<=60)g.yearLen=d.yl;if(n(d.so)&&Math.abs(d.so)<9)g.seaOff=d.so;if(['clear','rain','storm'].includes(d.w)&&g.wx.k!==d.w)g.wx={k:d.w,t:500};g.freeze=d.f===true;},
+  // crates that have been opened or filled; untouched ones are the same for everyone anyway
+  boxes(g,d,near){const o=[],D2=g.world.data[d];for(const k in D2){const v=D2[k];if(!v||!v.slots)continue;const[x,y,z]=k.split(',').map(Number);if(near&&!near(x,z))continue;o.push({x,y,z,k:d+':'+k,s:v.slots.map(s=>s?{id:s.id,n:s.n,...(s.d!==undefined?{d:s.d}:{}),...(s.f?{f:s.f}:{})}:null)});}return o;},
+  cleanSlot(s){if(!s||typeof s!=='object'||!D.I[s.id]||!Number.isInteger(s.n)||s.n<1||s.n>D.I[s.id].stack)return null;const o={id:s.id|0,n:s.n};if(Number.isFinite(s.d)&&s.d>=0&&s.d<1e5)o.d=s.d;if(Array.isArray(s.f)){const f=s.f.filter(q=>typeof q==='string'&&Object.values(FITS).some(v=>v[0]===q)).slice(0,4);if(f.length)o.f=f;}return o;},
+  gotBox(d){const g=window.G;if(!g||g.menu||![0,1].includes(d.d)||![d.x,d.y,d.z].every(Number.isInteger)||Math.abs(d.x)>4e5||Math.abs(d.z)>4e5||d.y<1||d.y>=H||!Array.isArray(d.s)||d.s.length!==27)return;const s=d.s.map(q=>this.cleanSlot(q)),A=g.world.data[d.d],k=pk(d.x,d.y,d.z);if(d.d===g.world.dim){const id=g.world.get(d.x,d.y,d.z);if(id>=0&&id!==59)return;}if(A[k]&&A[k].slots)s.forEach((q,i)=>A[k].slots[i]=q);else A[k]={slots:s};this.seen.set(d.d+':'+k,JSON.stringify(s));g.world.dirtySave=true;if(UI.cur==='crate'&&UI.crt&&UI.crt.slots===A[k].slots)UI.redraw();},
+  seen:new Map(),
+  pushBoxes(){const g=window.G;if(!this.on||!g||g.menu)return;const d=g.world.dim,P=[g.p.p,...[...g.peers.values()].filter(o=>o.dim===d&&o.p).map(o=>o.p)];for(const c of this.boxes(g,d,(x,z)=>P.some(p=>Math.abs(p[0]-x)<26&&Math.abs(p[2]-z)<26))){const j=JSON.stringify(c.s),o=this.seen.get(c.k);if(o===j)continue;this.seen.set(c.k,j);if(o===undefined&&this.guest&&!(UI.cur==='crate'))continue;this.room.emit('world',{k:'box',d,x:c.x,y:c.y,z:c.z,s:c.s}).catch(()=>{});}}
+});
+{const t0=Net.tick;Net.tick=function(g){t0.call(this,g);if(!this.on||g.menu)return;const t=performance.now();if(t-(this.bt||0)>(UI.cur==='crate'?150:500)){this.bt=t;this.pushBoxes();}if(this.host&&t-(this.st||0)>4000){this.st=t;this.room.emit('world',this.state(g)).catch(()=>{});}};
+ const l0=Net.leave;Net.leave=function(){l0.call(this);this.seen=new Map();if(window.G)window.G.peers.clear();UI.peers();};
+ // machines move things between crates, so only the world's owner runs them
+ const w0=Game.prototype.works;Game.prototype.works=function(){if(Net.guest){const W=this.world;if(W.spinDirty||W.tick%200===0){W.spinDirty=false;W.spin();}return;}return w0.call(this);};}

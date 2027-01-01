@@ -1,0 +1,18 @@
+// Menus with a controller: stick or D-pad moves, A chooses, X is the right button (half a stack), B goes back.
+'use strict';
+{const SEL='button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([readonly]),[data-s]',Pad={el:null,at:null,t:0,was:{},
+  all(){return[...document.querySelectorAll('#screen :is('+SEL+')')].filter(e=>{const r=e.getBoundingClientRect();return r.width>3&&r.height>3;});},
+  mid(e){const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];},
+  put(e){if(this.el&&this.el!==e)this.el.classList.remove('pf');this.el=e;if(!e)return;e.classList.add('pf');e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'});this.at=this.mid(e);},
+  // after a redraw the old button is gone; carry on from the nearest one
+  keep(){if(this.el&&this.el.isConnected)return;const L=this.all();if(!L.length)return;let b=this.at?null:L.find(e=>e.matches('.go'))||L[0];if(!b){let m=1e9;for(const e of L){const p=this.mid(e),d=Math.hypot(p[0]-this.at[0],p[1]-this.at[1]);if(d<m){m=d;b=e;}}}this.put(b);},
+  move(x,y){const e=this.el;if(e&&x&&e.matches('input[type=range]')){e[x>0?'stepUp':'stepDown'](Math.max(1,Math.round((e.max-e.min)/(e.step||1)/20)));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return;}if(e&&x&&e.matches('select')){e.selectedIndex=Math.max(0,Math.min(e.options.length-1,e.selectedIndex+x));e.dispatchEvent(new Event('change',{bubbles:true}));return;}
+    const a=e?this.mid(e):[0,0];let b=null,m=1e9;for(const q of this.all()){if(q===e)continue;const p=this.mid(q),f=(p[0]-a[0])*x+(p[1]-a[1])*y,s=Math.abs((p[0]-a[0])*y)+Math.abs((p[1]-a[1])*x);if(f<4)continue;const d=f+s*2.2;if(d<m){m=d;b=q;}}if(b)this.put(b);},
+  press(n){const e=this.el;if(!e)return;if(e.matches('[data-s]')){const[x,y]=this.mid(e);e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,button:n,buttons:n?2:1,clientX:x,clientY:y}));}else if(!n){if(e.matches('input:not([type=checkbox]):not([type=range]),textarea'))e.focus();e.click();}},
+  run(){const P=navigator.getGamepads?[...navigator.getGamepads()].find(p=>p&&p.connected&&p.mapping==='standard'):null,w=this.was,now=performance.now();if(!P){this.was={};return;}const b=i=>!!(P.buttons[i]&&P.buttons[i].pressed),hit=i=>b(i)&&!w[i],menu=UI.cur&&!$('#screen').hidden;
+    if(P.buttons.some(q=>q.pressed)||P.axes.some(v=>Math.abs(v)>.5))document.body.classList.add('pad');
+    if(menu&&document.body.classList.contains('pad')){const f=UI.cur!==this.cur;if(f){this.cur=UI.cur;this.el=null;this.at=null;this.hold=b(0);}this.keep();const x=b(15)||P.axes[0]>.55?1:b(14)||P.axes[0]<-.55?-1:0,y=b(13)||P.axes[1]>.55?1:b(12)||P.axes[1]<-.55?-1:0,k=x+','+y;if(x||y){if(k!==this.k){this.k=k;this.t=now+330;this.move(y?0:x,y);}else if(now>this.t){this.t=now+110;this.move(y?0:x,y);}}else this.k='';const s=P.axes[3];if(Math.abs(s)>.2){const q=this.el&&this.el.closest('.pan');if(q)q.scrollTop+=s*16;}if(!b(0))this.hold=false;if(hit(0)&&!this.hold)this.press(0);else if(hit(2))this.press(2);else if(hit(1)&&window.G&&window.G.menu&&UI.cur!=='title')UI.act('back',this.el||document.createElement('button'),{});}
+    else{this.cur=null;if(this.el){this.el.classList.remove('pf');this.el=null;}}
+    this.was=P.buttons.map(q=>q.pressed);}};
+ window.PadUI=Pad;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))document.body.classList.remove('pad');});
+ const g0=Main.gamepad;Main.gamepad=function(g){if(UI.busy()||g.menu||UI.cur)Pad.run();else if(Pad.cur)Pad.run();else{const P=navigator.getGamepads?[...navigator.getGamepads()].find(p=>p&&p.connected):null;if(P)Pad.was=P.buttons.map(q=>q.pressed);}g0.call(this,g);};}
