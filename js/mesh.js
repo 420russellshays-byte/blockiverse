@@ -90,6 +90,8 @@ tex('bushbare');
 function meshSolo(id,m=0){const mk=()=>({b:new Uint8Array(32768),m:new Uint8Array(32768),biome:new Uint8Array(256).fill(2)});const n=[];for(let i=0;i<9;i++)n.push(mk());const at=1<<8|8<<4|8;n[4].b[at]=id;n[4].m[at]=m;const o=meshChunk(n);const s=new Int16Array(o.solid.byteLength?o.solid:o.trans);for(let i=0;i<s.length;i+=10){s[i]-=136;s[i+1]-=24;s[i+2]-=136;}return s.buffer;}
 
 // player-made blocks can glow
+// blocks that came with an add-on, told to the page and to every worker in the same order
+function addBlocks(L){for(const[id,key,name,t,o]of L){const b=block(id,key,name,t,o);b.mod=1;OPQ[id]=b.opaque?1:0;TRN[id]=b.trans?1:0;CUT[id]=b.leaf?1:0;ATT[id]=b.leaf?2:1;FLD[id]=0;EM[id]=b.em||0;}}
 function setCustom(i,c){const b=D.B[130+i];b.light=c.glow?hexLight(c.glow):null;b.em=c.glow?14:0;EM[130+i]=b.em;if(c.name){b.name=c.name;D.I[130+i].name=c.name;}}
 function hexLight(h){const v=hex(h),m=Math.max(...v,1);return v.map(a=>Math.max(1,Math.round(a/m*14)));}
 

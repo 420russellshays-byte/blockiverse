@@ -2,7 +2,7 @@
 // the creatures; the others sleep their own copies, show that player's, and send what they do to them. Apart, everyone has their own again.
 // Pets, mounts and vehicles always stay their owner's, and are shown to others.
 'use strict';
-const MOBK=new Set(['mob','hit','kill','hurt','take','give','back','mshot','train','ttake','tgive','tback','tsave','vil','vgift','horn']);
+const MOBK=new Set(['mob','hit','kill','hurt','take','give','back','mshot','train','ttake','tgive','tback','tsave','vil','vgift','vgrow','folk','horn']);
 const Mob={n:0,uid:Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>'abcdefghijklmnopqrstuvwxyz0123456789'[v%36]).join(''),lead:null,near:[],hits:new Map(),
   get g(){return window.G;},
   reset(){const g=this.g;Joint.reset(g);this.n=0;this.near=[];if(this.lead)this.stop();this.lead=null;if(g&&g.ents)g.ents.list=g.ents.list.filter(e=>!e.gh);this.hits.clear();},

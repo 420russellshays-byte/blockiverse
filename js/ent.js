@@ -54,7 +54,7 @@ const LNAMES=['Pim','Odda','Tully','Wex','Mirrin','Boff','Sela','Quill','Nub','H
 
 class Ents{
   constructor(game){this.g=game;this.list=[];this.parts=[];this.id=1;}
-  add(type,p,o={}){const s=SPEC[type]||{};const e=Object.assign({id:this.id++,type,s,p:p.slice(),v:[0,0,0],w:s.w||.25,h:s.h||.25,yaw:Math.random()*6.28,hy:0,hp:s.hp||1,max:s.hp||1,t:Math.random()*10,st:'idle',tt:0,cd:1,flash:0,walk:0,age:0,scale:1},o);this.list.push(e);return e;}
+  add(type,p,o={}){const s=SPEC[type]||{};const e=Object.assign({id:this.id++,type,s,p:p.slice(),v:[0,0,0],w:s.w||.25,h:s.h||.25,yaw:Math.random()*6.28,hy:0,hp:s.hp||1,max:s.hp||1,t:Math.random()*10,st:'idle',tt:0,cd:1,flash:0,walk:0,age:0,scale:1},o);if(s.npc){if(!e.home)e.home=p.slice();if(!JOBS[e.job])e.job=0;}this.list.push(e);return e;}
   near(p,r,f){return this.list.filter(e=>!e.dead&&(!f||f(e))&&Math.hypot(e.p[0]-p[0],e.p[1]-p[1],e.p[2]-p[2])<r);}
   puff(p,n,c,o={}){const M=this.g.set.particles;n=Math.ceil(n*M);const cc=typeof c==='string'?C3(c):c;for(let i=0;i<n&&this.parts.length<900;i++){const s=o.s||3;this.parts.push({p:[p[0]+(Math.random()-.5)*(o.r||.5),p[1]+(Math.random()-.5)*(o.ry||o.r||.5),p[2]+(Math.random()-.5)*(o.r||.5)],v:[(Math.random()-.5)*s,(Math.random()*(o.up===undefined?1:o.up))*s,(Math.random()-.5)*s],l:o.l||.5+Math.random()*.6,m:0,c:cc,z:(o.z||.06)*(.6+Math.random()*.8),g:o.g===undefined?12:o.g,em:o.em||0});}}
   drop(id,n,p,v,d){if(!id||n<=0||!D.I[id])return;this.list.push({id:this.id++,type:'drop',s:{},item:{id,n,...(d&&typeof d==='object'?d:d!==undefined?{d}:{})},p:[p[0],p[1],p[2]],v:v||[(Math.random()-.5)*2.4,3+Math.random()*1.5,(Math.random()-.5)*2.4],w:.25,h:.25,t:Math.random()*6,age:0,yaw:0,...(this.g.mineNow?{far:1,wait:.25}:{})});}

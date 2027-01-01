@@ -21,7 +21,7 @@ const COATS=[null,null,null,'#f5ead6','#c9845a','#8f7ab8','#6fa8a0','#d8a34a','#
 {const c0=Game;const m0=Game.prototype.load;Game.prototype.load=function(s){m0.call(this,s);this.eco=new Map(Array.isArray(s.eco)?s.eco:[]);this.away=s.away||{};};}
 const WILDG=new Set([2,3,4,5,6,7,8,11,13,14,15,29]);
 const packE=e=>({type:e.type,p:e.p.map(v=>Math.round(v*100)/100),hp:e.hp,o:{tame:e.tame,keep:true,baby:e.baby,scale:e.scale,name:e.name,stay:e.stay,yaw:e.yaw,...(e.made?{made:true,still:e.still,calm:e.calm,dye:e.dye,job:e.job,home:e.home}:{}),...(e.cars?{cars:e.cars,trail:e.trail,ht:e.ht,rev:e.rev,auto:e.auto,at:e.at,sp:0}:{})}});
-const keptE=e=>(e.tame||e.keep||e.s.pet||e.s.veh)&&!e.eco&&!e.dead&&!e.wave&&!e.s.boss&&(!e.s.npc||e.made)&&e.s.n&&!e.gh;
+const keptE=e=>(e.tame||e.keep||e.s.pet||e.s.veh)&&!e.eco&&!e.dead&&!e.wave&&!e.s.boss&&(!e.s.npc||e.made)&&e.s.n&&!e.gh&&!e.hunt;
 Object.assign(Game.prototype,{
   ek(x,z){return this.world.dim+':'+x+':'+z;},
   packLife(e){return[e.type,Math.round(e.p[0]*10)/10,Math.round(e.p[1]*10)/10,Math.round(e.p[2]*10)/10,Math.round(e.hp*10)/10,Math.round(e.scale*100)/100,Math.max(0,COATS.indexOf(e.dye||null)),e.baby?1:0,e.g0?1:0];},
@@ -56,7 +56,7 @@ Object.assign(Game.prototype,{
     for(const s of G.near('wild',p.p[0],p.p[2],30))if(at(s,20))found(s,'wild',SITEN[G.siteKind(s)],'You found: '+SITEN[G.siteKind(s)]);
     for(const s of G.near('barge',p.p[0],p.p[2],30))if(at(s,16))found(s,'wild','Sunken barge','Something is lying on the sea floor here');
     for(const s of G.near('hamlet',p.p[0],p.p[2],90)){if(!at(s,s.rad+30))continue;const V=G.village(s);if(at(s,s.rad+8))found(s,'hamlet',LNAMES[s.q(40)*16|0]+["'s Rest","'s Hollow",' Market'][s.size],'You found '+LNAMES[s.q(40)*16|0]+["'s Rest, a hamlet","'s Hollow, a village",' Market, a town'][s.size]);
-      for(const h of V.homes){const key=s.key+':'+h.i;if(!W.ready(h.x,h.z)||E.list.some(e=>e.key===key))continue;E.add('lumkin',[h.x+.5,s.y+1.1,h.z+.5],{key,job:h.job,name:LNAMES[(s.q(50+h.i)*16)|0],home:[h.x+.5,s.y+1,h.z+.5]});}}
+      for(const h of V.homes){const key=s.key+':'+h.i;if(!W.ready(h.x,h.z)||E.list.some(e=>e.key===key)||!this.folkHere(s,key))continue;E.add('lumkin',[h.x+.5,s.y+1.1,h.z+.5],{key,job:h.job,name:LNAMES[(s.q(50+h.i)*16)|0],home:[h.x+.5,s.y+1,h.z+.5]});}}
     if(this.diff.peace||this.mode==='create')return;
     for(const s of G.near('delve',p.p[0],p.p[2],50))for(const[x,y,z]of G.delve(s).nests)if(Math.abs(p.p[1]-y)<4&&Math.hypot(p.p[0]-x,p.p[2]-z)<11&&W.get(x,y,z)===113&&Math.random()<.22&&E.near([x,y,z],10,e=>e.s.bad).length<4){E.add(Math.random()<.7?'hushling':'fizzpod',[x+.5,y+1.1,z+1.5],{agro:9});E.puff([x+.5,y+1,z+.5],16,'#ff2f6f',{em:1.4});}},
   // an old chart points at the nearest place you have not seen
