@@ -83,3 +83,4 @@ body.touch #bottom{width:min(560px,calc(100vw - 420px));margin-left:-38px}body.b
 @media(orientation:portrait){body.touch #bottom{width:calc(100vw - 16px);margin-left:0}body.touch #more{right:10px;width:calc(100vw - 20px);top:calc(118px + var(--st))}}
 body.touch #compass{width:28vw;left:43%;margin-left:-14vw}
 body.touch #touch>button{background:rgba(58,38,92,.82);border:2px solid rgba(255,255,255,.28)}body.touch #stick{border:2px solid rgba(255,255,255,.28)}
+.code6{font-size:44px;font-weight:800;letter-spacing:.16em;text-align:center;margin:4px 0;color:var(--gold);user-select:text}.code6in{font-size:26px!important;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
