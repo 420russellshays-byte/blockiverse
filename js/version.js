@@ -1,1 +1,1 @@
-window.BUILD={n:10911,v:'1.9.11'};
+window.BUILD={n:10912,v:'1.9.12'};
