@@ -9,14 +9,19 @@ const Voice={src:null,tok:0,packs:new Map(),
   // clips come in small packs, one for each scene
   pack(k){let p=this.packs.get(k);if(!p){p=fetch('vo/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json();});this.packs.set(k,p);p.catch(()=>this.packs.delete(k));if(this.packs.size>4)this.packs.delete(this.packs.keys().next().value);}return p;},
   async load(id){const q=id.split('_'),b=atob((await this.pack(q[0]==='echo'?q[0]+'_'+q[1]:q[0]))[id]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Promise((y,n)=>Snd.ctx.decodeAudioData(u.buffer,y,n));},
+  // from Settings: says one line, or says why it cannot
+  test(){Snd.start();this.told=0;if(!Snd.ctx)return UI.toast('This device has no sound');if(Main.set.master<=0)return UI.toast('Volume is off');if((Main.set.voice??.9)<=0)return UI.toast('Voices are off');this.say(['wren1_0']);UI.toast('Wren is speaking','teal');},
   stop(){this.tok++;if(this.src){try{this.src.onended=null;this.src.stop();}catch(e){}this.src=null;}this.duck(false);},
   // says these clips one after another; anything new, or closing the page, cuts it short
-  async say(ids,gap=.35){this.stop();if(!ids.length||!this.on())return;const k=this.tok,C=Snd.ctx;if(!this.g){this.g=C.createGain();this.g.connect(Snd.out);}this.vol();
-    for(let i=0;i<ids.length;i++){let b;try{b=await this.load(ids[i]);}catch(e){continue;}if(k!==this.tok)return;this.duck(true);await new Promise(r=>{const s=this.src=C.createBufferSource();s.buffer=b;s.connect(this.g);s.onended=r;s.start(C.currentTime+(i?gap:.12));});if(k!==this.tok)return;}
+  async say(ids,gap=.35){this.stop();if(!ids.length||!this.on())return;const k=this.tok,C=Snd.ctx;if(C.state!=='running')try{C.resume();}catch(e){}if(!this.g){this.g=C.createGain();this.g.connect(Snd.out);}this.vol();
+    for(let i=0;i<ids.length;i++){let b;try{b=await this.load(ids[i]);}catch(e){if(k===this.tok&&!this.told){this.told=1;UI.toast('The voice files could not be opened ('+(e&&e.name||'missing')+')');}continue;}if(k!==this.tok)return;this.duck(true);await new Promise(r=>{const s=this.src=C.createBufferSource();s.buffer=b;s.connect(this.g);s.onended=r;s.start(C.currentTime+(i?gap:.12));});if(k!==this.tok)return;}
     this.src=null;this.duck(false);}};
 window.Voice=Voice;
 {const s0=UI.v_scene;UI.v_scene=function(a){const r=s0.call(this,a),q=this.cur==='scene'&&Story.sc(this.g,a.id);if(q)Voice.say(q[1].filter(Boolean).flatMap(t=>(Voice.of(t)||[]).map(c=>c[0])));return r;};
  const o0=UI.open;UI.open=function(v,...a){if(v!=='scene')Voice.stop();return o0.call(this,v,...a);};
- const c0=UI.close;UI.close=function(...a){if(this.cur==='scene')Voice.stop();return c0.apply(this,a);};
+ const c0=UI.close;UI.close=function(...a){if(this.cur==='scene'||this.cur==='journal')Voice.stop();return c0.apply(this,a);};
  const f0=Echo.frame;Echo.frame=function(g,dt){const N=this.now,i=N?N.i:-1;f0.call(this,g,dt);const M=this.now;if(N&&!M&&N.i<N.l.length){Voice.stop();return;}if(M&&M.i!==i&&M.i>=0&&!M.c){const l=Voice.of(M.l[M.i]);if(l&&l.length){Voice.say(l.map(c=>c[0]));if(Voice.on())M.left=Math.max(M.left,l.reduce((n,c)=>n+c[1],0)+1.1);}}};
+ // Echoes you have found can be heard again from the Journal
+ const p0=Echo.page;Echo.page=function(g){let h=p0.call(this,g);for(const e of ECHOES)if(this.has(g,e[0]))h=h.replace(`<div>${esc(e[1])}<small>`,()=>`<div><button data-a="vecho" data-k="${e[0]}" style="float:right;margin:0 0 6px 10px">Listen</button>${esc(e[1])}<small>`);return h;};
+ const t0=UI.act;UI.act=function(a,b,ev){if(a==='vtest')return Voice.test();if(a==='vecho'){const e=ECHOES.find(q=>q[0]===b.dataset.k);Snd.start();if(!Voice.on())return UI.toast('Voices are off in Settings');Voice.say(e[4].flatMap(t=>(Voice.of(t)||[]).map(c=>c[0])),.7);return;}return t0.call(this,a,b,ev);};
  const a0=Main.applySet;Main.applySet=function(){a0.call(this);Voice.vol();if(!Voice.on())Voice.stop();};}
